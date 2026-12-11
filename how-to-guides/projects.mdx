@@ -88,6 +88,10 @@ Each project has its own subscription. Plans, session usage, seats and environme
 
 Deleting a project removes it, with all of its environments and their data, for every team member. Only the project's **Owner** can delete it, and a deleted project can't be restored.
 
+<Note>
+On a self-hosted instance, deleting projects can be turned off with the `PROJECT_DELETION_ENABLED` environment variable. The **Danger zone** then doesn't appear in **Settings → Project**. See [Environment Variables](/open-source/env).
+</Note>
+
 ### Cancel the subscription first
 
 A project whose subscription still renews can't be deleted. Cancel the plan first: in **Settings → Billing**, click **Manage Subscription** and cancel it in the Stripe portal. See [Billing & Invoices](/how-to-guides/billing). Until then, **Delete project** opens a **Can't delete project** message, and its **Manage billing** button takes you to the billing page.
