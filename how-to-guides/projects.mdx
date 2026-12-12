@@ -1,6 +1,6 @@
 ---
 title: Projects
-description: A project is one application in Usertour. Learn what lives inside a project, how to add a project for a second application, and how projects relate to environments and billing.
+description: A project is one application in Usertour. Learn what lives inside a project, how to add a project for a second application, how projects relate to environments and billing, and how to delete a project.
 icon: "folder-tree"
 ---
 
@@ -83,3 +83,51 @@ The sign-up email stays the **Owner** of the new project, and only the owner can
 ## Billing
 
 Each project has its own subscription. Plans, session usage, seats and environments are all counted per project, so two projects on the Starter plan are two Starter subscriptions. Invoices for a project are available from that project's **Settings → Billing**. See [Billing & Invoices](/how-to-guides/billing).
+
+## Deleting a project
+
+Deleting a project removes it, with all of its environments and their data, for every team member. Only the project's **Owner** can delete it, and a deleted project can't be restored.
+
+<Note>
+On a self-hosted instance, deleting projects can be turned off with the `PROJECT_DELETION_ENABLED` environment variable. The **Danger zone** then doesn't appear in **Settings → Project**. See [Environment Variables](/open-source/env).
+</Note>
+
+### Cancel the subscription first
+
+A project whose subscription still renews can't be deleted. Cancel the plan first: in **Settings → Billing**, click **Manage Subscription** and cancel it in the Stripe portal. See [Billing & Invoices](/how-to-guides/billing). Until then, **Delete project** opens a **Can't delete project** message, and its **Manage billing** button takes you to the billing page.
+
+{/* SCREENSHOT projects-05.png: the "Can't delete project" dialog, with the Close and Manage billing buttons */}
+![A project with a renewing subscription can't be deleted yet](/images/projects-05.png)
+
+A subscription that is already set to cancel at the end of its period doesn't block the delete. Deleting the project ends that subscription right away, with no refund for the rest of the period. It also closes any plan checkout page that was opened for the project and not paid, so no new plan can be bought for it afterwards.
+
+### Delete the project
+
+1. Go to **Settings → Project**
+2. Under **Danger zone** at the bottom of the page, click **Delete project**
+3. Check what the dialog lists: the project's environments, which are deleted along with their content, analytics, users, companies, settings and integrations
+4. Enter the 6-digit code emailed to you. It's sent when the dialog opens and is valid for 15 minutes. If it doesn't arrive, click **Resend code**
+5. Check **I understand that all data in this project will be deleted and want to proceed**
+6. Click **Delete project**
+
+{/* SCREENSHOT projects-06.png: Settings → Project scrolled to the bottom, showing the Danger zone section with the "Delete project" button */}
+![Delete a project from the Danger zone in Settings → Project](/images/projects-06.png)
+
+{/* SCREENSHOT projects-07.png: the "Delete project" dialog, listing the environments, with the code entered and the confirmation checkbox checked */}
+![Confirm the delete with the emailed code](/images/projects-07.png)
+
+<Note>
+On a self-hosted instance without email configured, no code is sent. Type the project name in the dialog to confirm instead.
+</Note>
+
+### What happens after you delete a project
+
+- **The project is gone for everyone right away.** Team members who had it open are moved to another of their projects. If it was your last project, you're asked to name a new one.
+- **Usertour stops running in your app.** Usertour.js no longer loads content for the project's environments, and its API keys, connected apps, integrations and webhooks stop working. Pending invitations are cancelled.
+- **The data is permanently erased after 7 days.** Until then it's kept but can't be opened by anyone.
+- **The project's Owner and Admins get an email.** It says who deleted the project, when, and the date its data will be erased, so anyone who didn't expect the delete hears about it. A self-hosted instance without email configured doesn't send it.
+- **Team members' Usertour accounts are not affected.** They keep their logins and their other projects.
+
+<Note>
+On a self-hosted instance, the 7-day grace period can be changed with the `PROJECT_DELETION_GRACE_DAYS` environment variable. See [Environment Variables](/open-source/env).
+</Note>
