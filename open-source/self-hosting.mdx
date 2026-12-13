@@ -43,6 +43,10 @@ Before starting the deployment, make sure you have:
          - "8011:80"
        env_file:
          - .env
+       environment:
+         - STORAGE_LOCAL_PATH=/app/storage
+       volumes:
+         - file_storage:/app/storage
        depends_on:
          postgres:
            condition: service_healthy
@@ -81,7 +85,10 @@ Before starting the deployment, make sure you have:
    volumes:
      postgres_data:
      redis_data:
+     file_storage:
    ```
+
+   Uploaded images are kept in the `file_storage` volume. To keep them in S3 or an S3-compatible service instead, see [File storage](/open-source/env#file-storage).
 
    For local development, make sure to set these environment variables in your `.env` file:
 
@@ -99,7 +106,8 @@ Before starting the deployment, make sure you have:
    For production environments, you'll need to:
    1. Deploy Redis and PostgreSQL using cloud services (AWS, Google Cloud, etc.) or build your own infrastructure with high availability
    2. Update the `.env` file with your Redis and PostgreSQL configuration
-   3. Use this simplified configuration:
+   3. Choose where uploaded images are kept: S3 or an S3-compatible service (see [File storage](/open-source/env#file-storage)), or the local disk on a volume, as below
+   4. Use this simplified configuration:
 
    ```yaml
    services:
@@ -109,7 +117,15 @@ Before starting the deployment, make sure you have:
          - "8011:80"
        env_file:
          - .env
+       # Local disk storage only; leave these out when using S3
+       environment:
+         - STORAGE_LOCAL_PATH=/app/storage
+       volumes:
+         - file_storage:/app/storage
        restart: always
+
+   volumes:
+     file_storage:
    ```
 
 4. **Start Usertour**
