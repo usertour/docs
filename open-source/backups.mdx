@@ -1,6 +1,6 @@
 ---
 title: Backups
-description: Database and environment backup strategies for self-hosted UserTour instances
+description: Database, uploaded file and environment backup strategies for self-hosted UserTour instances
 icon: "database"
 ---
 
@@ -30,6 +30,15 @@ psql -h <host> -p <port> -U <username> -W <database_name> < backup.sql
 ```
 
 Replace `<host>`, `<port>`, `<username>`, and `<database_name>` with your actual database connection details.
+
+## Uploaded Files
+
+Images uploaded in Usertour (project logos, theme images, content images and icons) are not in the database. Back them up together with it, so a restore brings back both.
+
+- **Local disk storage:** back up the directory in `STORAGE_LOCAL_PATH`, for example the `file_storage` Docker volume. Take it at the same time as the database backup.
+- **S3 storage:** the bucket keeps the files. If you keep earlier versions of objects (bucket versioning) or copies elsewhere, make them expire too; otherwise images of a deleted project are never fully erased.
+
+If you run a restored copy next to the original, for example as a staging instance, give it a directory or bucket of its own. Two instances sharing storage delete each other's files when they erase a deleted project. See [File storage](/open-source/env#file-storage).
 
 ## Environment Configuration
 
