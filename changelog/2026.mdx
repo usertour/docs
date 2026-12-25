@@ -4,6 +4,82 @@ description: "Usertour releases in 2026"
 rss: true
 ---
 
+<Update label="v0.9.10" description="December 25, 2026">
+
+Project owners can now delete a project themselves. The confirmation shows which environments will go and when their data will be erased. Uploaded images belong to the project too, and self-hosted installations can keep them on disk without setting up S3. In the builder, you can try a colour on selected text or across a theme before applying it. On the page, a tooltip on a tall target now takes the user to the top of the target.
+
+### 🗑️ Delete a project
+
+Open **Settings → Project → Danger zone** as the project owner. The dialog lists the environments and data the project holds. Confirm with a six-digit code sent to your email, or type the project name if your instance has no email configured.
+
+- **Access ends immediately.** The project disappears from the dashboard, its SDK connections close, and its API keys, OAuth grants and integrations stop working. Team members keep their Usertour accounts and their other projects.
+- **The data is erased after seven days by default.** If email is configured, Usertour sends the owner and admins the scheduled erasure date. **Deletion cannot be undone**, even during the grace period.
+- **On Usertour Cloud**, cancel a renewing subscription in Billing first. If it is already set to cancel at the end of the period, deleting the project ends it immediately with no refund for the remaining time.
+
+### 🖼️ Image uploads, with or without S3
+
+- **See the image straight away.** The builder previews the file as it uploads. Save and Publish wait for it to finish. If you pick another icon in the meantime, a late upload can no longer replace your choice.
+- **Each upload belongs to a project.** Before making an image public, the server checks its type and size, reads the dimensions of raster images and sanitises SVGs. An hourly job clears abandoned uploads older than 24 hours. The project's managed files are removed when its data is erased.
+- **Local storage** is the default when S3 is unconfigured. Existing images stored as `data:` URLs still display. New uploads get a URL of their own.
+
+### 🎨 Try a colour before applying it
+
+Drag in **Custom** or paste a HEX, RGB or HSL value. The theme preview updates as you go. In rich text, only the selection changes colour. Press Enter or click the tick to apply it, or press Escape to see the original colours again.
+
+- **Palette** puts up to eight colours from the current theme alongside the standard swatches. Picking a swatch copies its current value. **Reset to default** restores inheritance and shows the colour you will get.
+- **Recent** remembers up to 20 colours across the theme and rich-text editors. Expand the row to see them all or remove individual swatches.
+- **Automatic button colours** now stay in sync. Changing the brand text colour also updates the hover and click colours of a button with a custom background. Changing a colour and putting it back returns the builder to **Saved** when the settings and rendered colours match.
+
+### 📍 Scrolling to a tooltip target
+
+Centring a tall target could leave the user halfway down a form. The SDK now brings its top into view. A target that fits is still centred when it needs scrolling.
+
+For a page with a fixed 64px header, use `usertour.setScrollPadding({ top: 64 })`. When only the page needs to scroll, this takes precedence over the page's CSS `scroll-padding`. For a target that needs scrolling inside a container or frame, set CSS `scroll-padding` on the scrolling element. Pass `null` to clear the SDK setting.
+
+### 🐛 Fixes
+
+- **Multiple tabs.** Starting a flow in one tab could show it in another where a hide rule applied. Each receiving tab now checks its own page. A banner also checks its show rules there. Thanks to @leashjay for [#627](https://github.com/usertour/usertour/pull/627).
+- **Step scrollbars** no longer flicker when the step is just a few pixels too tall and the scrollbar itself changes how the content wraps.
+- **SVG targets** such as chart labels can be matched by their text without losing the tooltip.
+- **Flow triggers.** Leaving the editor now catches unsaved changes to actions, conditions and wait times, including the first trigger added to a step.
+- **Rich text.** Dragging past the edge of the colour picker and releasing the mouse keeps the selection and picker open.
+- **MCP.** Antigravity and its Remote Agents can complete the OAuth redirect.
+
+## Behaviour changes to check
+
+- **Old SDK bundles.** The legacy Socket.IO gateway on the root namespace (`/`) has been removed. If you pin or serve your own bundle, check that it connects to `/v2` before upgrading the server. This change concerns the socket connection only. The v1 REST API remains available.
+- **Images copied between projects** keep their original URL. If the destination needs the image after the source project is erased, upload a copy in the destination first.
+- **Upload limits** are 1 MiB for logos and content icons, 2 MiB for theme images and avatars, and 10 MiB for content images. Raster images are limited to 50 megapixels. If you had the dashboard open during the upgrade, reload the tab to upload again.
+- **Eight-digit HEX colours** now contribute their RGB channels to automatic hover and click colours. Previously the calculation treated them as black. A theme using these values may look different even before you edit it.
+
+## Upgrade notes
+
+For self-hosted installations, check your storage settings before the first upload.
+
+- **Two database migrations** add the project deletion dates and the `File` table. The image includes **SDK 0.8.11**.
+- **Project deletion** is on by default. Set `PROJECT_DELETION_ENABLED=false` to turn it off. Projects already scheduled for erasure keep their dates. `PROJECT_DELETION_GRACE_DAYS` accepts 1–365 days and defaults to 7.
+- **Local disk.** The supplied Compose file mounts `file_storage` at `/app/storage`. If you maintain your own deployment, persist and back up `STORAGE_LOCAL_PATH` and allow 10 MiB uploads through the proxy. Multiple replicas need shared storage or S3.
+- **S3.** Existing `AWS_S3_*` settings still work. The new names are `STORAGE_S3_*` and `STORAGE_PUBLIC_URL`. Use a separate bucket for each installation and allow `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject` and `s3:ListBucket`. For MinIO and other compatible services, see `STORAGE_S3_FORCE_PATH_STYLE` and `STORAGE_S3_PRESIGNED_URL_BASE` in [the example configuration](https://github.com/usertour/usertour/blob/v0.9.10/.env.example).
+
+**Existing S3 uploads** keep their URLs. To include them in project erasure, register them once after upgrading. This does not run at startup. Inspect the report first in the app container.
+
+```sh
+node /app/apps/server/dist/cli/backfill-legacy-files --dry-run
+```
+
+Add `--domain <url>` for any former public base URL. After reviewing the report, replace `--dry-run` with `--apply` to register the files. A shared legacy object is removed when the last project registered against it is purged. Without this step, pre-upgrade S3 objects stay in the bucket.
+
+### 🛠️ Under the hood
+
+- [Project deletion](https://github.com/usertour/usertour/blob/v0.9.10/docs/adr/0023-project-deletion.md) and [project file storage](https://github.com/usertour/usertour/blob/v0.9.10/docs/adr/0024-project-file-storage.md) describe the hourly purge, retries and file ownership.
+- The dashboard's GraphQL upload flow replaces `createPresignedUrl` with `createFileUpload` and `completeFileUpload`. The `file:upload` permission is available to Editors and above.
+- The Docker image moves to Node.js 22.24.
+- The new [security policy](https://github.com/usertour/usertour/security/policy) explains how to report a vulnerability privately. Thanks to @leashjay for [#628](https://github.com/usertour/usertour/pull/628).
+
+**Full Changelog**: https://github.com/usertour/usertour/compare/v0.9.9...v0.9.10
+
+</Update>
+
 <Update label="v0.9.9" description="November 22, 2026">
 
 This release adds a new content type, **Embeds**: cards that live inside your app's own layout instead of floating over it. Several can show on one page at once, each can hold more than one step, and every button press is recorded. Floating steps also fit small screens now. A modal, tooltip, bubble or resource center announcement keeps inside the viewport, and a long step scrolls inside its frame instead of being cut off on a phone. A broad pass over the SDK's runtime behaviour put 143 behaviours under test and fixed what it turned up. `usertour.start()` now resolves with whether the content was started.
