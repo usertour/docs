@@ -75,19 +75,60 @@ Before deploying Usertour with Coolify, ensure you have a Coolify instance runni
    
    ![](/images/coolify-10.png)
 
-6. **Initiate Deployment**
+6. **Check where uploads will be stored**
+
+   For a single instance with local storage, check the [Compose example](https://github.com/usertour/examples/blob/main/docker/docker-compose.coolify.yml)
+   or your own copy before deploying. The `app` service needs both
+   `STORAGE_LOCAL_PATH=/app/storage` and a volume mounted at that path.
+   PostgreSQL and Redis volumes do not contain uploaded images.
+
+   <Warning>
+     **Upgrading an existing deployment?** Before replacing the container,
+     back up the contents of its current upload directory. With the v0.9.10
+     image and no `STORAGE_LOCAL_PATH` override, the directory is
+     `/app/apps/server/.local-storage`. Restore its contents to the new
+     volume before resuming uploads. Changing the mount does not move files.
+   </Warning>
+
+   If your Compose file lacks these entries, merge them into the existing
+   `app` service and top-level `volumes` section. Keep the database and Redis
+   volumes in place.
+
+   ```yaml
+   services:
+     app:
+       environment:
+         - STORAGE_LOCAL_PATH=/app/storage
+       volumes:
+         - file_storage:/app/storage
+
+   volumes:
+     file_storage:
+   ```
+
+   Coolify lists the mount under **Persistent Storage**. Edit the
+   [Compose file](https://coolify.io/docs/docs/applications/builds/docker-compose#storage)
+   to change it. Include the volume in your [backups](/open-source/backups#uploaded-files).
+
+   For S3 or compatible storage, follow the [S3 configuration guide](/open-source/env#s3).
+   The app can use the bucket without a local upload volume.
+
+7. **Initiate Deployment**
    
    Click the **Deploy** button to start the deployment process.
    
    ![](/images/coolify-11.png)
 
-7. **Verify Deployment Status**
+8. **Verify Deployment Status**
    
    Once deployment completes successfully, you should see:
    * Green **Running** status
    * **Deployments** showing **success**
    
    ![](/images/coolify-12.png)
+
+   Upload an image in Usertour and open its URL. After the next redeploy,
+   check that the same URL still loads the image.
 
 <DeploymentNextSteps />
 

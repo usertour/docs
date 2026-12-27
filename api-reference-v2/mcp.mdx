@@ -56,15 +56,14 @@ your access includes its capability, so write tools need the matching write scop
 ## Connect with OAuth (one-click)
 
 Clients that support remote MCP servers over OAuth (Claude Code, Claude's custom
-connectors, Cursor, Codex, VS Code, ChatGPT, …) need **no token to copy** — you
+connectors, Cursor, Codex, Google Antigravity, VS Code, ChatGPT, …) need **no token to copy** — you
 give them the [endpoint](#endpoint) and they run the login for you. On first use
 the client discovers the authorization server, registers itself
 ([Dynamic Client Registration](https://datatracker.ietf.org/doc/html/rfc7591)),
 and opens your browser to authorize. The flow is OAuth 2.1 with PKCE.
 
 The snippets below use the Cloud endpoint — self-hosting, substitute your own
-`/mcp` URL. **Settings → MCP** in the app shows the same per-client steps with
-your instance's URL pre-filled. To serve MCP on its own domain, set
+`/mcp` URL from **Settings → MCP**. To serve MCP on its own domain, set
 `MCP_SERVER_URL` to the full public endpoint — it drives the Settings display
 and the OAuth discovery metadata together, and that domain must also proxy
 `/oauth/*` and `/.well-known/oauth-*` (the shipped nginx config does).
@@ -143,6 +142,34 @@ Optional: also install the authoring skill for workflow guidance:
 ```bash
 npx skills add https://github.com/usertour/skills
 ```
+
+</Accordion>
+<Accordion title="Google Antigravity">
+
+In the [Antigravity app](https://antigravity.google/docs/mcp/), open **Plugins → Installed**.
+Under **MCP Servers**, choose **Add MCP Server → + Custom**.
+
+1. Enter `https://mcp.usertour.io/mcp` as the server URL and click **Continue**.
+2. Name the server `usertour`, leave **OAuth client** on **Automatic**, and click **Add**.
+3. Click **Authenticate** next to `usertour`. In the browser, choose your Usertour
+   project, environments, and permissions, then approve the connection.
+
+If **MCP Servers** is hidden, switch **Settings → General → Interface Layout** to
+**Software Engineering**.
+
+Prefer the Antigravity CLI? Run this command in your terminal.
+
+```bash
+agy mcp add --type http usertour https://mcp.usertour.io/mcp
+```
+
+Then run `/mcp` in Antigravity, select `usertour`, and choose **Authenticate**.
+
+**Remote Agents** use a [separate OAuth callback](https://antigravity.google/docs/build-plugins/#oauth-for-local-surfaces-and-remote-agents).
+A server added only on your computer is unavailable to a remote agent. For a
+remote connection, use an HTTPS endpoint the agent can reach and authorize it
+separately. Usertour Cloud and self-hosted versions **v0.9.10 and later** accept
+both the local and remote callbacks.
 
 </Accordion>
 <Accordion title="VS Code (Copilot Chat)">
