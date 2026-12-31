@@ -82,6 +82,39 @@ usertour.setUrlFilter((url) => {
 // https://app.example.com/projects?filter=active
 ```
 
+### Replace dynamic URL segments with placeholders
+
+You can target profile pages without sending the user ID in the URL. This example replaces each ID with the same `:id` placeholder, so `/users/12345/profile` and `/users/67890/profile` both become `/users/:id/profile`.
+
+```javascript
+usertour.setUrlFilter((url) => {
+  const base = "https://app.example.com";
+
+  try {
+    const { pathname } = new URL(url);
+    if (/^\/users\/[^/]+\/profile\/?$/.test(pathname)) {
+      return base + "/users/:id/profile";
+    }
+    if (pathname === "/dashboard") {
+      return base + "/dashboard";
+    }
+  } catch {
+    // Use the same fallback as an unrecognized route.
+  }
+
+  return base + "/other";
+});
+
+// Full URL:
+// https://app.example.com/users/12345/profile?tab=settings#contact
+// Filtered URL:
+// https://app.example.com/users/:id/profile
+```
+
+This filter strips query strings and fragments. It preserves `/dashboard` and maps unrecognized paths and invalid URLs to `/other`. Set `base` to your app’s origin and add any routes your flow conditions need to distinguish.
+
+Filtering the URL leaves events linked to the user ID you pass to [`identify()`](/developers/usertourjs-reference/users/identify).
+
 ### Reset to default behavior
 
 To go back to sending the full URL:
