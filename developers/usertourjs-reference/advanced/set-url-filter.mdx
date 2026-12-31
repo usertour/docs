@@ -82,24 +82,6 @@ usertour.setUrlFilter((url) => {
 // https://app.example.com/projects?filter=active
 ```
 
-### Hash sensitive parameters instead of removing them
-
-Sometimes you want to keep the structure but anonymize the values:
-
-```javascript
-usertour.setUrlFilter((url) => {
-  const parsed = new URL(url);
-
-  // Replace user ID with a hash, keeping flow logic working
-  if (parsed.searchParams.has("user_id")) {
-    const userId = parsed.searchParams.get("user_id");
-    parsed.searchParams.set("user_id", `hashed_${btoa(userId).slice(0, 8)}`);
-  }
-
-  return parsed.toString();
-});
-```
-
 ### Reset to default behavior
 
 To go back to sending the full URL:
