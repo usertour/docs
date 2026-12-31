@@ -26,6 +26,8 @@ Before starting the deployment, make sure you have:
 
    Create a `.env` file or add environment variables to your `docker-compose.yml`. You can use [this example file](https://github.com/usertour/usertour/blob/main/.env.example) as a reference. For detailed environment variable documentation, see [Environment Variables](/open-source/env).
 
+   For registration links, password resets and team invitations, [configure SMTP](/open-source/env#smtp-email) and set `EMAIL_AUTH_ENABLED=true`. After startup, [verify email delivery](/open-source/troubleshooting#email-delivery).
+
 3. **Create Docker Compose Configuration**
 
    Choose one of the following deployment options:

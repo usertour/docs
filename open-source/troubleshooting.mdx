@@ -7,6 +7,41 @@ icon: "wrench"
 ## Cannot access Postgres / Redis
 If using Docker and you setup your Redis or Postgres on the host machine you could use additional flag `--net="host"` for docker. In this case you will be able to use `localhost` as host in your `.env` file for redis and Postgres.
 
+## Email delivery
+
+After changing [SMTP settings](/open-source/env#smtp-email), restart the server.
+For an existing [Docker Compose deployment](/open-source/self-hosting), run
+these commands from the directory containing `docker-compose.yml`.
+
+```sh
+docker compose up -d --no-deps --force-recreate app
+docker compose logs --follow app
+```
+
+1. Check the startup logs for configuration errors. Usertour opens the SMTP connection on the first send.
+2. Request a password reset for a test account with a local password. Look for `email.send.success`, which means the SMTP server accepted the message. Check the inbox and spam folder to confirm delivery.
+3. Check the sender, reply address and destination of the reset link. If the link opens the wrong dashboard, check `APP_HOMEPAGE_URL`.
+4. If registration is enabled, verify a new test account. Send a team invitation to a mailbox you control and check its link.
+
+Keep credentials, verification codes and links out of support requests.
+
+| Error or log event | What to check |
+| --- | --- |
+| `E0085` | Set `EMAIL_AUTH_ENABLED=true` on the running server to allow email authentication and invitations. |
+| `E0020` | Check that the server received the SMTP settings. |
+| `email.config.invalid` | Correct the fields named in the startup log. Check the port, encryption mode, credential pair and mailbox format. |
+| `email.config.default_sender` | Set `EMAIL_SENDER` to a mailbox authorized by your provider. |
+| `email.send.failed` | Check `host`, `port`, `code`, `command` and `responseCode` when present. For `ETLS`, check the encryption mode and certificate. For `EAUTH`, check the credentials. |
+| `email.job.retrying` | Registration and password reset emails can retry twice after temporary failures, with delays of about 5 and 10 seconds. Check `attempt` and `maxAttempts`. |
+| `email.send.unknown` | The SMTP server may have accepted the message before disconnecting. Usertour skips automatic retries. Check your provider and inbox before requesting another email. |
+| `email.job.failed` | The job stopped. Check the category and code in the log. Usertour removes finished password reset jobs immediately to avoid retaining reset credentials. |
+| `email.send.skipped` | Check the reason, such as a cooldown, expired link, consumed code or previous send. |
+
+Team invitations and project deletion codes report failures immediately.
+Usertour revokes a failed invitation and clears an unsent deletion code so you
+can try again. Project deletion notices and notifications about disabled
+webhooks or integrations are best effort.
+
 ## Usertour.js version not updated
 
 This is likely due to browser caching or third-party CDN caching (Cloudflare, Amazon CloudFront, etc.). You need to clear the cache for the following Usertour.js files, or modify the caching policies in your CDN settings:
