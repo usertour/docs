@@ -27,7 +27,7 @@ If your URLs contain sensitive information like session tokens, user IDs, or sec
 
 ### Remove all query parameters
 
-The simplest approach—strip everything after the `?` to remove all query parameters:
+Use this filter when your flow conditions don't depend on query parameters.
 
 ```javascript
 usertour.setUrlFilter((url) => {
@@ -37,12 +37,12 @@ usertour.setUrlFilter((url) => {
 });
 
 // Full URL:
-// https://example.com/dashboard?q=secret&sort_by=name
+// https://example.com/dashboard?q=secret&sort_by=name#activity
 // Filtered URL:
-// https://example.com/dashboard
+// https://example.com/dashboard#activity
 ```
 
-This is great if you don't need any query parameters for flow conditions and want maximum privacy.
+Setting `search` to `""` removes all query parameters while preserving the URL path and fragment (`#activity` in this example).
 
 ### Remove specific sensitive parameters
 
