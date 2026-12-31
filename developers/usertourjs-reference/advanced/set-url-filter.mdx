@@ -82,23 +82,38 @@ usertour.setUrlFilter((url) => {
 // https://app.example.com/projects?filter=active
 ```
 
-### Hash sensitive parameters instead of removing them
+### Replace dynamic URL segments with placeholders
 
-Sometimes you want to keep the structure but anonymize the values:
+You can target profile pages without sending the user ID in the URL. This example replaces each ID with the same `:id` placeholder, so `/users/12345/profile` and `/users/67890/profile` both become `/users/:id/profile`.
 
 ```javascript
 usertour.setUrlFilter((url) => {
-  const parsed = new URL(url);
+  const base = "https://app.example.com";
 
-  // Replace user ID with a hash, keeping flow logic working
-  if (parsed.searchParams.has("user_id")) {
-    const userId = parsed.searchParams.get("user_id");
-    parsed.searchParams.set("user_id", `hashed_${btoa(userId).slice(0, 8)}`);
+  try {
+    const { pathname } = new URL(url);
+    if (/^\/users\/[^/]+\/profile\/?$/.test(pathname)) {
+      return base + "/users/:id/profile";
+    }
+    if (pathname === "/dashboard") {
+      return base + "/dashboard";
+    }
+  } catch {
+    // Use the same fallback as an unrecognized route.
   }
 
-  return parsed.toString();
+  return base + "/other";
 });
+
+// Full URL:
+// https://app.example.com/users/12345/profile?tab=settings#contact
+// Filtered URL:
+// https://app.example.com/users/:id/profile
 ```
+
+This filter strips query strings and fragments. It preserves `/dashboard` and maps unrecognized paths and invalid URLs to `/other`. Set `base` to your app’s origin and add any routes your flow conditions need to distinguish.
+
+Filtering the URL leaves events linked to the user ID you pass to [`identify()`](/developers/usertourjs-reference/users/identify).
 
 ### Reset to default behavior
 
