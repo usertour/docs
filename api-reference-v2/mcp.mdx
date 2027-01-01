@@ -53,6 +53,22 @@ your access includes its capability, so write tools need the matching write scop
   is exempt).
 </Note>
 
+## Data privacy
+
+When your AI client calls a tool, it sends the tool name and arguments to
+Usertour and receives the result. **Read-only access can still reveal personal
+data.** For example, `list_sessions` can return individual survey responses
+when the client includes `answers` in `expand`.
+
+Your client may send results to its AI model provider. Review both services'
+privacy and retention policies before granting access. The retention rules for
+Usertour Cloud's [built-in AI translation](/how-to-guides/localization#ai-translate)
+don't extend to these services.
+
+Revoking [OAuth access](#managing-connected-apps) or a personal API key
+blocks future calls using those credentials. It doesn't delete data the client
+or its provider has already received.
+
 ## Connect with OAuth (one-click)
 
 Clients that support remote MCP servers over OAuth (Claude Code, Claude's custom
